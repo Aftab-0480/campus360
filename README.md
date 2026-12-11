@@ -31,6 +31,19 @@ Run `npm run build`, change `APP_ORIGIN` to `http://127.0.0.1:5000` in `.env`, a
 
 Ask the institution's Atlas administrator for a dedicated synthetic-data database, a database user scoped to that database with read/write permissions (including collection and index creation), and an approved network route. Use that route or have the administrator add your specific outbound IP to the project's access list. Copy the Atlas driver URI into `MONGODB_URI`, include the database name before its query string, and percent-encode any special characters in credentials. Keep TLS enabled and the connection string local to the API. Run the same local setup steps after editing the URI. [Atlas driver connection guide](https://www.mongodb.com/docs/atlas/driver-connection/)
 
+### Host one link for the team
+
+Create a Node web service from a repository containing the clean source. For Render, set the build command to `npm ci --include=dev && npm run build`, the start command to `npm start`, and the health check path to `/api/health`. Use a supported Node version from the range in `package.json`. Render assigns the service an HTTPS URL and provides `PORT`. [Render web services](https://render.com/docs/web-services)
+
+Set these values in the host's private environment settings:
+
+- `BIND_HOST=0.0.0.0` so the host can forward traffic to Express.
+- Leave `APP_ORIGIN` unset on Render to use its automatically assigned `RENDER_EXTERNAL_URL`. For a custom domain, set `APP_ORIGIN` to the exact HTTPS origin with no subpath. [Render environment variables](https://render.com/docs/environment-variables)
+- `TRUST_PROXY=1` when the app is reached through the host's single TLS-terminating proxy. This lets Express detect HTTPS for Secure session cookies.
+- `SESSION_SECRET` to a newly generated secret and `MONGODB_URI` to the dedicated Atlas demo database URI.
+
+Allow the hosting service to reach Atlas through your approved network configuration. Verify the database credentials before sharing the link. Then check the health endpoint and sign up with a fictional student before the team walkthrough. Each teammate uses an app login. The database connection string stays with the backend. Anyone who can reach the hosted URL can browse the fictional directory or register a demo student account.
+
 ## Environment variables
 
 | Variable | Purpose |
@@ -95,5 +108,3 @@ Allowed transitions are Requested → Confirmed or Cancelled, and Confirmed → 
 Appointments are simulated requests. They do not reserve a time slot, send notifications or connect to a campus system. Directory entries and tips are fictional. The guide is a directory navigator with predefined topics. It offers no clinical evaluation, treatment guidance or emergency service. Use synthetic identities and passwords throughout.
 
 The local prototype has no email verification, account recovery, identity provider, accessibility audit, institutional privacy review or production operations controls. The dashboard and data model are sized for a small demonstration. Hosting, Atlas provisioning and live AI requests are outside the local walkthrough.
-#   c a m p u s 3 6 0  
- 

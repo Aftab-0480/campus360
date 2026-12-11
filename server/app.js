@@ -43,7 +43,7 @@ export function createApp(settings) {
   const cookie = { httpOnly: true, sameSite: 'lax', secure: settings.secure, path: '/' };
   const dummyHash = bcrypt.hashSync('unused synthetic credential', 12);
   app.disable('x-powered-by');
-  if (settings.secure) app.set('trust proxy', 'loopback');
+  if (settings.secure) app.set('trust proxy', settings.trustProxy ?? 'loopback');
   app.use(helmet({
     contentSecurityPolicy: { directives: { upgradeInsecureRequests: settings.secure ? [] : null } },
     strictTransportSecurity: settings.secure

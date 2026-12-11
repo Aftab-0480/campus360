@@ -6,8 +6,8 @@ try {
   const settings = config();
   await connect(settings.uri);
   await seedDirectory();
-  const server = createApp(settings).listen(settings.port, '127.0.0.1', () => {
-    console.log('CampusCare API listening on http://127.0.0.1:' + settings.port);
+  const server = createApp(settings).listen(settings.port, settings.host, () => {
+    console.log('CampusCare API listening on ' + settings.host + ':' + settings.port);
   });
   server.on('error', error => {
     console.error('CampusCare could not listen:', error.code);
@@ -18,7 +18,7 @@ try {
     ? 'MongoDB rejected authentication. Check the database username and password in MONGODB_URI.'
     : error.name === 'MongooseServerSelectionError'
     ? 'Could not connect to MongoDB. Start the local MongoDB server or check the configured Atlas connection.'
-    : error.message.startsWith('Set MONGODB_URI') || error.message.startsWith('APP_ORIGIN must')
+    : error.message.startsWith('Set MONGODB_URI') || error.message.startsWith('APP_ORIGIN must') || error.message.startsWith('Set APP_ORIGIN')
       ? error.message
       : 'Check .env, MongoDB permissions, and the application port (' + error.name + ').';
   console.error('Startup failed. ' + message);
